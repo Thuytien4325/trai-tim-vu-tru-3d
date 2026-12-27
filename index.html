@@ -712,7 +712,7 @@
 
   <!-- Màn mở đầu chạm để mở quà -->
   <div class="intro-overlay gone" id="introOverlay">
-    <button class="intro-btn" id="btnOpenGift">✨ Chạm để mở món quà 💖</button>
+    <button class="intro-btn" id="btnOpenGift">Chạm để mở món quà</button>
     <div class="intro-sub">Một vũ trụ trái tim dành riêng cho bạn</div>
   </div>
 
@@ -720,7 +720,7 @@
   <div class="letter-modal" id="letterModal">
     <div class="letter-card">
       <button class="letter-close" id="btnCloseLetter" title="Đóng">&times;</button>
-      <div class="letter-title" id="letterTitleView">Gửi bạn 💖</div>
+      <div class="letter-title" id="letterTitleView">Gửi bạn</div>
       <div class="letter-body" id="letterBodyView"></div>
     </div>
   </div>
@@ -844,11 +844,11 @@
           <span class="switch"><input type="checkbox" id="chkRing" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
-          <span>Hành tinh tim &amp; mặt trăng bay quanh</span>
+          <span>Quỹ đạo sao &amp; tinh cầu sáng</span>
           <span class="switch"><input type="checkbox" id="chkMoons" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
-          <span>Biểu tượng 3D bay quanh vũ trụ</span>
+          <span>Biểu tượng Emoji bay quanh (tùy chọn)</span>
           <span class="switch"><input type="checkbox" id="chkEmojis" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
@@ -969,7 +969,7 @@
         <div class="divider"></div>
 
         <div class="group">
-          <div class="group-label">Thiệp nhắn gửi bí mật (nút 💌)</div>
+          <div class="group-label">Thiệp nhắn gửi bí mật</div>
           <input type="text" class="text-input" id="inpLetterTitle" placeholder="Tiêu đề (vd: Gửi người thương)" maxlength="40" />
           <textarea class="text-input" id="inpLetterBody" rows="3" placeholder="Viết lời chúc hoặc tâm thư của bạn..." style="resize:vertical;"></textarea>
         </div>
@@ -1064,7 +1064,7 @@
         stars: true,
         ring: true,
         moons: true,
-        emojis: true,
+        emojis: false,
         meteors: true,
         introEnabled: false,
         rainbow: false,
@@ -1073,10 +1073,10 @@
         font: "script",
         textSize: 40,
         orbitWords: [],
-        orbitEmojis: ["💖", "✨", "🌙", "🦋", "💎", "⭐"],
+        orbitEmojis: [],
         loveDate: "",
         loveLabel: "Đã bên nhau",
-        letterTitle: "Gửi bạn 💖",
+        letterTitle: "Gửi bạn",
         letterBody: "",
         photoShape: "heart",
         photoAlpha: 0.85,
@@ -1497,13 +1497,13 @@
         ];
       }
 
-      /* Hành tinh tim & mặt trăng nhỏ quay theo quỹ đạo 3D */
+      /* Vệ tinh ánh sáng & quỹ đạo mảnh quanh tim (tối giản, sang trọng) */
       function initMoons() {
         moons = [
-          { radius: 22.5, speed: 0.55, phase: 0.3, tiltX: 0.45, tiltZ: 0.22, size: 1.0, kind: "heart" },
-          { radius: 26.5, speed: -0.36, phase: 2.1, tiltX: -0.52, tiltZ: 0.15, size: 1.15, kind: "crescent" },
-          { radius: 29.5, speed: 0.28, phase: 4.0, tiltX: 0.25, tiltZ: -0.45, size: 0.85, kind: "planet" },
-          { radius: 20.5, speed: -0.68, phase: 5.1, tiltX: 0.75, tiltZ: 0.1, size: 0.72, kind: "star" },
+          { radius: 22.5, speed: 0.48, phase: 0.3, tiltX: 0.45, tiltZ: 0.22, size: 0.95, kind: "flare" },
+          { radius: 26.5, speed: -0.32, phase: 2.1, tiltX: -0.52, tiltZ: 0.15, size: 0.78, kind: "orb" },
+          { radius: 29.5, speed: 0.25, phase: 4.0, tiltX: 0.25, tiltZ: -0.45, size: 0.65, kind: "flare" },
+          { radius: 20.5, speed: -0.58, phase: 5.1, tiltX: 0.75, tiltZ: 0.1, size: 0.55, kind: "orb" },
         ];
       }
 
@@ -1543,37 +1543,34 @@
           ctx.save();
           ctx.translate(pr.sx, pr.sy);
           const s = m.size * pr.p * 11.5;
-          ctx.globalAlpha = Math.max(0.35, Math.min(1, 0.72 - pr.z * 0.015));
+          ctx.globalAlpha = Math.max(0.32, Math.min(0.95, 0.72 - pr.z * 0.015));
 
-          if (m.kind === "heart") {
-            ctx.drawImage(spriteHeart[1], -s * 1.35, -s * 1.35, s * 2.7, s * 2.7);
-          } else if (m.kind === "star") {
-            ctx.drawImage(spriteSpark, -s * 1.8, -s * 1.8, s * 3.6, s * 3.6);
-          } else if (m.kind === "crescent") {
-            ctx.shadowColor = config.colCore;
-            ctx.shadowBlur = 14 * config.glow;
-            ctx.fillStyle = config.colCore;
-            ctx.beginPath();
-            ctx.arc(0, 0, s * 0.75, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalCompositeOperation = "source-over";
-            ctx.fillStyle = config.colBg;
-            ctx.beginPath();
-            ctx.arc(s * 0.32, -s * 0.16, s * 0.62, 0, Math.PI * 2);
-            ctx.fill();
+          // Vệt sáng đuôi ngắn tinh tế
+          const aTrail = a - Math.sign(m.speed) * 0.18;
+          const xt = Math.cos(aTrail) * m.radius;
+          const zt = Math.sin(aTrail) * m.radius;
+          const yt = zt * Math.sin(m.tiltX) + xt * Math.sin(m.tiltZ) * 0.35;
+          const prT = project(xt, yt, zt * Math.cos(m.tiltX), cosY, sinY, cosP, sinP, fov, scalePx);
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const tg = ctx.createLinearGradient(pr.sx, pr.sy, prT.sx, prT.sy);
+          tg.addColorStop(0, `rgba(255,220,238,${Math.max(0.25, 0.65 * pr.p)})`);
+          tg.addColorStop(1, "rgba(255,80,150,0)");
+          ctx.strokeStyle = tg;
+          ctx.lineWidth = Math.max(0.8, s * 0.16);
+          ctx.beginPath();
+          ctx.moveTo(pr.sx, pr.sy);
+          ctx.lineTo(prT.sx, prT.sy);
+          ctx.stroke();
+
+          if (m.kind === "flare") {
+            const ds = s * 3.1;
+            ctx.drawImage(spriteSpark, pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
           } else {
-            // Hành tinh mini có vòng
-            ctx.shadowColor = config.colMain;
-            ctx.shadowBlur = 12 * config.glow;
-            ctx.fillStyle = paletteCSS[1];
-            ctx.beginPath();
-            ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = config.colCore;
-            ctx.lineWidth = Math.max(1, s * 0.12);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, s * 1.25, s * 0.36, -0.35, 0, Math.PI * 2);
-            ctx.stroke();
+            const ds = s * 2.1;
+            ctx.drawImage(spriteTinyGlow[0], pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
           }
           ctx.restore();
         }
@@ -2543,7 +2540,7 @@
         $("btnLetter").style.display = e.target.value.trim() ? "inline-flex" : "none";
       });
       $("btnLetter").addEventListener("click", () => {
-        $("letterTitleView").textContent = config.letterTitle || "Gửi bạn 💖";
+        $("letterTitleView").textContent = config.letterTitle || "Gửi bạn";
         $("letterBodyView").textContent = config.letterBody || "";
         $("letterModal").classList.add("open");
       });
