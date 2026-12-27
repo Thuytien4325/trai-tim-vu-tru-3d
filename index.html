@@ -767,6 +767,9 @@
             <button class="seg-btn active" data-mode="single">Tim 3D</button>
             <button class="seg-btn" data-mode="double">Tim đôi</button>
             <button class="seg-btn" data-mode="galaxy">Thiên hà</button>
+            <button class="seg-btn" data-mode="rose">Hoa hồng</button>
+            <button class="seg-btn" data-mode="butterfly">Cánh bướm</button>
+            <button class="seg-btn" data-mode="sphere">Tinh cầu</button>
           </div>
         </div>
 
@@ -848,10 +851,6 @@
           <span class="switch"><input type="checkbox" id="chkMoons" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
-          <span>Biểu tượng Emoji bay quanh (tùy chọn)</span>
-          <span class="switch"><input type="checkbox" id="chkEmojis" /><span class="slider"></span></span>
-        </label>
-        <label class="toggle-row">
           <span>Mưa sao băng</span>
           <span class="switch"><input type="checkbox" id="chkMeteors" /><span class="slider"></span></span>
         </label>
@@ -903,24 +902,6 @@
             <button class="btn btn-primary" id="btnAddWord">Thêm</button>
           </div>
           <div class="tags" id="orbitTags"></div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="group">
-          <div class="group-label">Biểu tượng &amp; Emoji bay 3D</div>
-          <div class="seg cols-4" id="emojiPackSeg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-            <button class="seg-btn" data-pack="love">Tình yêu</button>
-            <button class="seg-btn" data-pack="space">Vũ trụ</button>
-            <button class="seg-btn" data-pack="nature">Hoa bướm</button>
-            <button class="seg-btn" data-pack="clear">Xóa hết</button>
-          </div>
-          <div class="tags" id="quickEmojiPicker"></div>
-          <div class="row">
-            <input type="text" class="text-input" id="inpEmoji" placeholder="Dán thêm emoji/biểu tượng tùy ý..." maxlength="8" />
-            <button class="btn btn-primary" id="btnAddEmoji">Thêm</button>
-          </div>
-          <div class="tags" id="emojiTags"></div>
         </div>
 
         <div class="divider"></div>
@@ -1443,6 +1424,73 @@
               twinkle: 1.2 + Math.random() * 3.0,
             };
           }
+        } else if (config.mode === "rose") {
+          // Hoa hồng 3D bằng hạt bụi sáng (spiral phyllotaxis + layered petals)
+          for (let i = 0; i < n; i++) {
+            const frac = i / n;
+            const theta = i * 2.399963229728653; // golden angle
+            const rNorm = Math.sqrt(frac);
+            const r = rNorm * 16.5;
+            const petalWave = Math.sin(theta * 5) * 1.45 * rNorm;
+            const cup = Math.pow(rNorm, 1.8) * 12.5 - 6.0;
+            const layer = frac > 0.94 ? 3 : rNorm > 0.78 ? 2 : rNorm > 0.35 ? 1 : 0;
+            particles[i] = {
+              x: (r + petalWave) * Math.cos(theta),
+              y: cup + (Math.random() - 0.5) * 0.85,
+              z: (r + petalWave) * Math.sin(theta),
+              ox: 0, oy: 0, oz: 0,
+              layer,
+              size: layer === 3 ? 1.5 + Math.random() * 1.2 : 0.78 + Math.random() * 1.15,
+              alpha: layer === 2 ? 0.75 + Math.random() * 0.25 : 0.38 + Math.random() * 0.52,
+              colorIdx: rNorm < 0.28 ? 0 : rNorm < 0.62 ? 1 : rNorm < 0.86 ? 2 : 3,
+              phase: Math.random() * Math.PI * 2,
+              twinkle: 1.4 + Math.random() * 3.4,
+            };
+          }
+        } else if (config.mode === "butterfly") {
+          // Cánh bướm 3D bằng hạt sáng (butterfly curve)
+          for (let i = 0; i < n; i++) {
+            const t = Math.random() * Math.PI * 24;
+            const e = Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) - Math.pow(Math.sin(t / 12), 5);
+            const fill = 0.25 + Math.pow(Math.random(), 0.42) * 0.75;
+            const bx = Math.sin(t) * e * 4.4 * fill;
+            const by = -Math.cos(t) * e * 4.4 * fill;
+            const wingZ = Math.abs(bx) * 0.32 * (Math.random() < 0.5 ? 1 : -1) * 0.2 + Math.abs(bx) * 0.28;
+            const isRim = fill > 0.9;
+            particles[i] = {
+              x: bx,
+              y: by,
+              z: wingZ + (Math.random() - 0.5) * 1.2,
+              ox: 0, oy: 0, oz: 0,
+              layer: Math.random() < 0.05 ? 3 : isRim ? 2 : 1,
+              size: isRim ? 1.0 + Math.random() * 1.1 : 0.75 + Math.random() * 1.0,
+              alpha: isRim ? 0.72 + Math.random() * 0.28 : 0.32 + Math.random() * 0.5,
+              colorIdx: Math.abs(bx) < 3 ? 0 : isRim ? 1 : Math.random() < 0.5 ? 2 : 3,
+              phase: Math.random() * Math.PI * 2,
+              twinkle: 1.5 + Math.random() * 3.5,
+            };
+          }
+        } else if (config.mode === "sphere") {
+          // Tinh cầu sao 3D lồng lõi trái tim nhỏ bên trong
+          const coreN = Math.floor(n * 0.45);
+          sampleHeart3D(0, 0, 0, 0.52, 0, coreN, particles);
+          for (let i = coreN; i < n; i++) {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const r = 17.5 + (Math.random() - 0.5) * 1.8;
+            particles[i] = {
+              x: r * Math.sin(phi) * Math.cos(theta),
+              y: r * Math.cos(phi),
+              z: r * Math.sin(phi) * Math.sin(theta),
+              ox: 0, oy: 0, oz: 0,
+              layer: Math.random() < 0.06 ? 3 : 1,
+              size: 0.7 + Math.random() * 1.1,
+              alpha: 0.32 + Math.random() * 0.55,
+              colorIdx: Math.random() < 0.25 ? 0 : Math.random() < 0.6 ? 1 : 3,
+              phase: Math.random() * Math.PI * 2,
+              twinkle: 1.2 + Math.random() * 3.2,
+            };
+          }
         } else {
           sampleHeart3D(0, 0, 0, 1.0, 0, n, particles);
         }
@@ -1507,25 +1555,7 @@
         ];
       }
 
-      /* Biểu tượng / Emoji bay 3D trong vũ trụ */
-      function initFloatingEmojis() {
-        const list = config.orbitEmojis;
-        if (!list || !list.length) {
-          floatingEmojis = [];
-          return;
-        }
-        const total = Math.min(28, Math.max(12, list.length * 3));
-        floatingEmojis = Array.from({ length: total }, (_, i) => ({
-          sym: list[i % list.length],
-          radius: 19 + Math.random() * 19,
-          angle: Math.random() * Math.PI * 2,
-          speed: (0.14 + Math.random() * 0.22) * (Math.random() < 0.5 ? 1 : -1),
-          yBase: (Math.random() - 0.5) * 26,
-          bobSpeed: 0.8 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
-          size: 14 + Math.random() * 12,
-        }));
-      }
+      /* (Emoji đã được gỡ bỏ để giữ thẩm mỹ hạt sáng vũ trụ đồng nhất) */
 
       function drawMoons(time, cosY, sinY, cosP, sinP, fov, scalePx, side) {
         if (!config.moons) return;
@@ -2181,48 +2211,9 @@
         });
       }
 
-      function renderEmojiTags() {
-        const wrap = $("emojiTags");
-        wrap.innerHTML = "";
-        config.orbitEmojis.forEach((em, i) => {
-          const el = document.createElement("span");
-          el.className = "tag";
-          el.innerHTML = `<span></span><button title="Xóa">&times;</button>`;
-          el.querySelector("span").textContent = em;
-          el.querySelector("button").addEventListener("click", () => {
-            config.orbitEmojis.splice(i, 1);
-            renderEmojiTags();
-            initFloatingEmojis();
-          });
-          wrap.appendChild(el);
-        });
-      }
-
-      // Tạo nút chọn nhanh emoji
-      const quickWrap = $("quickEmojiPicker");
-      QUICK_EMOJIS.forEach((em) => {
-        const b = document.createElement("button");
-        b.className = "seg-btn";
-        b.style.padding = "4px 7px";
-        b.style.fontSize = "14px";
-        b.textContent = em;
-        b.title = `Thêm ${em}`;
-        b.addEventListener("click", () => {
-          if (!config.orbitEmojis.includes(em)) {
-            if (config.orbitEmojis.length >= 16) return toast("Tối đa 16 biểu tượng!");
-            config.orbitEmojis.push(em);
-            config.emojis = true;
-            $("chkEmojis").checked = true;
-            renderEmojiTags();
-            initFloatingEmojis();
-          } else {
-            config.orbitEmojis = config.orbitEmojis.filter((x) => x !== em);
-            renderEmojiTags();
-            initFloatingEmojis();
-          }
-        });
-        quickWrap.appendChild(b);
-      });
+      function renderEmojiTags() {}
+      function initFloatingEmojis() { floatingEmojis = []; }
+      function drawFloatingEmojis() {}
 
       function syncUI() {
         $("colCore").value = config.colCore;
@@ -2251,7 +2242,6 @@
         $("chkStars").checked = config.stars;
         $("chkRing").checked = config.ring;
         $("chkMoons").checked = config.moons;
-        $("chkEmojis").checked = config.emojis;
         $("chkMeteors").checked = config.meteors;
         $("chkIntro").checked = config.introEnabled;
         $("chkRainbow").checked = config.rainbow;
@@ -2414,7 +2404,6 @@
       $("chkStars").addEventListener("change", (e) => (config.stars = e.target.checked));
       $("chkRing").addEventListener("change", (e) => (config.ring = e.target.checked));
       $("chkMoons").addEventListener("change", (e) => (config.moons = e.target.checked));
-      $("chkEmojis").addEventListener("change", (e) => (config.emojis = e.target.checked));
       $("chkMeteors").addEventListener("change", (e) => (config.meteors = e.target.checked));
       $("chkIntro").addEventListener("change", (e) => (config.introEnabled = e.target.checked));
       $("chkRainbow").addEventListener("change", (e) => (config.rainbow = e.target.checked));
@@ -2438,34 +2427,6 @@
       }
       $("btnAddWord").addEventListener("click", addWord);
       $("inpOrbitWord").addEventListener("keydown", (e) => { if (e.key === "Enter") addWord(); });
-
-      // Emoji packs & custom emoji input
-      document.querySelectorAll("#emojiPackSeg .seg-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          const pack = b.dataset.pack;
-          config.orbitEmojis = [...(EMOJI_PACKS[pack] || [])];
-          if (config.orbitEmojis.length) {
-            config.emojis = true;
-            $("chkEmojis").checked = true;
-          }
-          renderEmojiTags();
-          initFloatingEmojis();
-          toast(pack === "clear" ? "Đã xóa hết biểu tượng" : `Đã chọn bộ: ${b.textContent}`);
-        });
-      });
-      function addEmoji() {
-        const v = $("inpEmoji").value.trim();
-        if (!v) return;
-        if (config.orbitEmojis.length >= 16) return toast("Tối đa 16 biểu tượng!");
-        config.orbitEmojis.push(v);
-        config.emojis = true;
-        $("chkEmojis").checked = true;
-        $("inpEmoji").value = "";
-        renderEmojiTags();
-        initFloatingEmojis();
-      }
-      $("btnAddEmoji").addEventListener("click", addEmoji);
-      $("inpEmoji").addEventListener("keydown", (e) => { if (e.key === "Enter") addEmoji(); });
 
       // Photo
       $("inpPhoto").addEventListener("change", (e) => {
