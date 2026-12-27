@@ -509,6 +509,122 @@
     .restore-hint.visible { opacity: 0.35; pointer-events: auto; }
     .restore-hint.visible:hover { opacity: 1; }
 
+    /* Bộ đếm ngày yêu / kỷ niệm */
+    .love-counter {
+      position: fixed;
+      left: 50%;
+      bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 16;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(14, 10, 26, 0.56);
+      border: 1px solid rgba(255, 130, 185, 0.26);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: #ffe6f1;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.3s ease;
+    }
+    .love-counter.hidden { opacity: 0; pointer-events: none; }
+
+    /* Màn mở đầu chạm để mở quà */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at center, rgba(45, 10, 38, 0.36), rgba(4, 3, 10, 0.72));
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+    .intro-overlay.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-btn {
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 160, 205, 0.65);
+      background: linear-gradient(135deg, rgba(255, 71, 138, 0.92), rgba(168, 24, 96, 0.92));
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 36px rgba(255, 71, 138, 0.55);
+      animation: pulseIntro 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseIntro {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .intro-sub { font-size: 12.5px; color: rgba(255, 224, 240, 0.78); }
+
+    /* Modal thiệp nhắn gửi */
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 58;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 3, 12, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .letter-modal.open { opacity: 1; visibility: visible; }
+    .letter-card {
+      position: relative;
+      width: 420px;
+      max-width: 100%;
+      max-height: 75vh;
+      overflow-y: auto;
+      padding: 26px 24px 22px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(28, 16, 38, 0.95), rgba(16, 10, 26, 0.96));
+      border: 1px solid rgba(255, 140, 192, 0.38);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 71, 138, 0.16);
+      color: #ffedf5;
+    }
+    .letter-title {
+      font-family: "Dancing Script", cursive;
+      font-size: 28px;
+      font-weight: 700;
+      color: #ff9ec4;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .letter-body {
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: #ffeef6;
+    }
+    .letter-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
     @media (max-width: 600px) {
       .panel {
         top: auto;
@@ -531,6 +647,13 @@
 
   <!-- Thanh công cụ nổi -->
   <div class="top-bar" id="topBar">
+    <button class="fab" id="btnLetter" title="Mở thiệp nhắn gửi" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+      </svg>
+      <span>Thiệp</span>
+    </button>
     <button class="fab" id="btnAudio" title="Bật/Tắt nhạc nền" style="display:none;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M9 18V5l12-2v13"></path>
@@ -584,7 +707,23 @@
     <button class="fab" id="btnRestoreUI">Hiện giao diện (H)</button>
   </div>
 
+  <div class="love-counter hidden" id="loveCounter"></div>
   <div class="hint" id="hint">Kéo để xoay vũ trụ 360° • Cuộn để zoom • Click bắn sao • Phím H ẩn UI • Space tạm dừng</div>
+
+  <!-- Màn mở đầu chạm để mở quà -->
+  <div class="intro-overlay gone" id="introOverlay">
+    <button class="intro-btn" id="btnOpenGift">✨ Chạm để mở món quà 💖</button>
+    <div class="intro-sub">Một vũ trụ trái tim dành riêng cho bạn</div>
+  </div>
+
+  <!-- Modal thiệp nhắn gửi -->
+  <div class="letter-modal" id="letterModal">
+    <div class="letter-card">
+      <button class="letter-close" id="btnCloseLetter" title="Đóng">&times;</button>
+      <div class="letter-title" id="letterTitleView">Gửi bạn 💖</div>
+      <div class="letter-body" id="letterBodyView"></div>
+    </div>
+  </div>
 
   <!-- Bảng tùy chỉnh -->
   <aside class="panel" id="panel">
@@ -717,6 +856,10 @@
           <span class="switch"><input type="checkbox" id="chkMeteors" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
+          <span>Màn mở đầu “Chạm để mở quà”</span>
+          <span class="switch"><input type="checkbox" id="chkIntro" /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
           <span>Tự đổi màu cầu vồng nhẹ</span>
           <span class="switch"><input type="checkbox" id="chkRainbow" /><span class="slider"></span></span>
         </label>
@@ -799,6 +942,36 @@
             </div>
             <button class="btn btn-danger" id="btnRemovePhoto">Xóa ảnh</button>
           </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="group">
+          <div class="group-label">Dải ảnh kỷ niệm xoay 3D quanh tim</div>
+          <label class="file-label">
+            <span>Chọn nhiều ảnh kỷ niệm (tối đa 10)...</span>
+            <input type="file" id="inpGallery" accept="image/*" multiple />
+          </label>
+          <div id="galleryStatus" style="display:none;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--text-dim);">
+            <span id="galleryCount">0 ảnh đang xoay</span>
+            <button class="btn btn-danger" id="btnClearGallery" style="padding:5px 9px;font-size:11px;">Xóa hết</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="group">
+          <div class="group-label">Đếm ngày yêu / Đếm ngược</div>
+          <input type="date" class="text-input" id="inpLoveDate" />
+          <input type="text" class="text-input" id="inpLoveLabel" placeholder="Nhãn (vd: Đã bên nhau)" maxlength="30" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="group">
+          <div class="group-label">Thiệp nhắn gửi bí mật (nút 💌)</div>
+          <input type="text" class="text-input" id="inpLetterTitle" placeholder="Tiêu đề (vd: Gửi người thương)" maxlength="40" />
+          <textarea class="text-input" id="inpLetterBody" rows="3" placeholder="Viết lời chúc hoặc tâm thư của bạn..." style="resize:vertical;"></textarea>
         </div>
 
         <div class="divider"></div>
@@ -893,6 +1066,7 @@
         moons: true,
         emojis: true,
         meteors: true,
+        introEnabled: false,
         rainbow: false,
         centerText: "",
         subText: "",
@@ -900,6 +1074,10 @@
         textSize: 40,
         orbitWords: [],
         orbitEmojis: ["💖", "✨", "🌙", "🦋", "💎", "⭐"],
+        loveDate: "",
+        loveLabel: "Đã bên nhau",
+        letterTitle: "Gửi bạn 💖",
+        letterBody: "",
         photoShape: "heart",
         photoAlpha: 0.85,
       };
@@ -1019,6 +1197,9 @@
       let lastPinchDist = null;
 
       let centerPhoto = null;
+      let galleryPhotos = [];
+      let gatherProgress = 1; // 0 = đang tỏa khắp vũ trụ, 1 = đã tụ thành trái tim 3D
+      let gatherActive = false;
       let audioEl = null, audioCtx = null, audioAnalyser = null, audioData = null;
 
       // Mảng dữ liệu
@@ -1421,6 +1602,48 @@
         ctx.restore();
       }
 
+      /* Vẽ dải ảnh kỷ niệm Polaroid xoay 3D quanh trái tim */
+      function drawGallery(time, cosY, sinY, cosP, sinP, fov, scalePx, side) {
+        if (!galleryPhotos.length) return;
+        for (let i = 0; i < galleryPhotos.length; i++) {
+          const img = galleryPhotos[i];
+          const a = time * 0.28 + (i / galleryPhotos.length) * Math.PI * 2;
+          const r = 24;
+          const x = Math.cos(a) * r;
+          const z = Math.sin(a) * r;
+          const y = Math.sin(a * 2 + i) * 2.4;
+          const pr = project(x, y, z, cosY, sinY, cosP, sinP, fov, scalePx);
+          if (side === "back" && pr.z < 0) continue;
+          if (side === "front" && pr.z >= 0) continue;
+
+          const w = Math.max(24, 58 * pr.p * config.zoom);
+          const h = w * 1.15;
+          ctx.save();
+          ctx.translate(pr.sx, pr.sy);
+          ctx.globalAlpha = Math.max(0.35, Math.min(0.96, 0.72 - pr.z * 0.015));
+          ctx.shadowColor = config.colMain;
+          ctx.shadowBlur = 12 * config.glow;
+          ctx.fillStyle = "rgba(255, 248, 252, 0.94)";
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+          ctx.fill();
+
+          const pad = w * 0.08;
+          const iw = w - pad * 2;
+          const ih = h - pad * 2.8;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-iw / 2, -h / 2 + pad, iw, ih);
+          ctx.clip();
+          const asp = img.width / img.height;
+          let dw = iw, dh = dw / asp;
+          if (dh < ih) { dh = ih; dw = dh * asp; }
+          ctx.drawImage(img, -dw / 2, -h / 2 + pad + (ih - dh) / 2, dw, dh);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+
       function spawnMeteor() {
         const x = Math.random() * W * 0.9;
         const y = Math.random() * H * 0.35;
@@ -1698,9 +1921,17 @@
           }
         }
 
-        // 5. Ảnh giữa tim & nửa sau chữ/biểu tượng/hành tinh xoay 3D
+        // Tiến độ tụ hạt khi mở quà (intro)
+        if (gatherActive && gatherProgress < 1) {
+          gatherProgress = Math.min(1, gatherProgress + dt * 0.42);
+        }
+        const easeGather = 1 - Math.pow(1 - gatherProgress, 3);
+        const scatterAmt = (1 - easeGather) * 3.8;
+
+        // 5. Ảnh giữa tim & nửa sau chữ/ảnh/biểu tượng/hành tinh xoay 3D
         ctx.globalCompositeOperation = "source-over";
         drawCenterPhoto(beatScale);
+        drawGallery(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
         drawFloatingEmojis(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
         drawMoons(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
         drawOrbitWords(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
@@ -1738,9 +1969,15 @@
           const pt = particles[i];
           const isHalo = pt.layer === 0;
           const radialPulse = isHalo ? 1 + (spreadMult - 1) * 0.85 + beat * 0.08 * spreadMult : 1;
-          const px = pt.ox + (pt.x - pt.ox) * radialPulse;
-          const py = pt.oy + (pt.y - pt.oy) * radialPulse;
-          const pz = pt.oz + (pt.z - pt.oz) * depthMult * radialPulse;
+          let px = pt.ox + (pt.x - pt.ox) * radialPulse;
+          let py = pt.oy + (pt.y - pt.oy) * radialPulse;
+          let pz = pt.oz + (pt.z - pt.oz) * depthMult * radialPulse;
+          if (scatterAmt > 0.001) {
+            const sw = scatterAmt * 18;
+            px += Math.cos(pt.phase + elapsed * 0.8) * sw;
+            py += Math.sin(pt.phase * 1.7 + elapsed * 0.6) * sw;
+            pz += Math.sin(pt.phase * 2.3) * sw;
+          }
 
           const pr = project(px, py, pz, cosY, sinY, cosP, sinP, fov, scalePx);
           if (pr.p <= 0.1) continue;
@@ -1822,9 +2059,10 @@
           }
         }
 
-        // 9. Nửa trước biểu tượng, hành tinh, chữ xoay & chữ giữa tim
+        // 9. Nửa trước ảnh, biểu tượng, hành tinh, chữ xoay & chữ giữa tim
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
+        drawGallery(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
         drawMoons(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
         drawFloatingEmojis(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
         drawOrbitWords(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
@@ -2018,6 +2256,7 @@
         $("chkMoons").checked = config.moons;
         $("chkEmojis").checked = config.emojis;
         $("chkMeteors").checked = config.meteors;
+        $("chkIntro").checked = config.introEnabled;
         $("chkRainbow").checked = config.rainbow;
 
         $("inpCenterText").value = config.centerText;
@@ -2026,9 +2265,36 @@
         $("rngTextSize").value = config.textSize; $("valTextSize").textContent = `${config.textSize}px`;
         $("rngPhotoAlpha").value = config.photoAlpha; $("valPhotoAlpha").textContent = `${Math.round(config.photoAlpha * 100)}%`;
 
+        $("inpLoveDate").value = config.loveDate || "";
+        $("inpLoveLabel").value = config.loveLabel || "";
+        $("inpLetterTitle").value = config.letterTitle || "";
+        $("inpLetterBody").value = config.letterBody || "";
+        $("btnLetter").style.display = config.letterBody && config.letterBody.trim() ? "inline-flex" : "none";
+        updateLoveCounter();
+
         renderOrbitTags();
         renderEmojiTags();
       }
+
+      function updateLoveCounter() {
+        const el = $("loveCounter");
+        if (!config.loveDate) {
+          el.classList.add("hidden");
+          return;
+        }
+        const target = new Date(config.loveDate + "T00:00:00").getTime();
+        if (isNaN(target)) { el.classList.add("hidden"); return; }
+        const diff = Date.now() - target;
+        const abs = Math.abs(diff);
+        const days = Math.floor(abs / 86400000);
+        const hrs = Math.floor((abs % 86400000) / 3600000);
+        const mins = Math.floor((abs % 3600000) / 60000);
+        const secs = Math.floor((abs % 60000) / 1000);
+        const label = (config.loveLabel || (diff >= 0 ? "Đã bên nhau" : "Còn")).trim();
+        el.textContent = `${label} • ${days} ngày ${String(hrs).padStart(2, "0")} giờ ${String(mins).padStart(2, "0")} phút ${String(secs).padStart(2, "0")} giây`;
+        el.classList.toggle("hidden", uiHidden);
+      }
+      setInterval(updateLoveCounter, 1000);
 
       // Tabs
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2153,6 +2419,7 @@
       $("chkMoons").addEventListener("change", (e) => (config.moons = e.target.checked));
       $("chkEmojis").addEventListener("change", (e) => (config.emojis = e.target.checked));
       $("chkMeteors").addEventListener("change", (e) => (config.meteors = e.target.checked));
+      $("chkIntro").addEventListener("change", (e) => (config.introEnabled = e.target.checked));
       $("chkRainbow").addEventListener("change", (e) => (config.rainbow = e.target.checked));
 
       // Text
@@ -2229,6 +2496,68 @@
       $("btnRemovePhoto").addEventListener("click", () => {
         centerPhoto = null; $("inpPhoto").value = "";
         $("photoControls").style.display = "none";
+      });
+
+      // Dải ảnh kỷ niệm 3D
+      $("inpGallery").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 10);
+        if (!files.length) return;
+        let loaded = 0;
+        files.forEach((f) => {
+          const r = new FileReader();
+          r.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              if (galleryPhotos.length < 10) galleryPhotos.push(img);
+              loaded++;
+              $("galleryStatus").style.display = "flex";
+              $("galleryCount").textContent = `${galleryPhotos.length} ảnh đang xoay`;
+              if (loaded === files.length) toast(`Đã thêm ${loaded} ảnh kỷ niệm 3D!`);
+            };
+            img.src = ev.target.result;
+          };
+          r.readAsDataURL(f);
+        });
+        e.target.value = "";
+      });
+      $("btnClearGallery").addEventListener("click", () => {
+        galleryPhotos = [];
+        $("galleryStatus").style.display = "none";
+        toast("Đã xóa dải ảnh");
+      });
+
+      // Đếm ngày yêu / kỷ niệm
+      $("inpLoveDate").addEventListener("input", (e) => {
+        config.loveDate = e.target.value;
+        updateLoveCounter();
+      });
+      $("inpLoveLabel").addEventListener("input", (e) => {
+        config.loveLabel = e.target.value;
+        updateLoveCounter();
+      });
+
+      // Thiệp nhắn gửi
+      $("inpLetterTitle").addEventListener("input", (e) => (config.letterTitle = e.target.value));
+      $("inpLetterBody").addEventListener("input", (e) => {
+        config.letterBody = e.target.value;
+        $("btnLetter").style.display = e.target.value.trim() ? "inline-flex" : "none";
+      });
+      $("btnLetter").addEventListener("click", () => {
+        $("letterTitleView").textContent = config.letterTitle || "Gửi bạn 💖";
+        $("letterBodyView").textContent = config.letterBody || "";
+        $("letterModal").classList.add("open");
+      });
+      $("btnCloseLetter").addEventListener("click", () => $("letterModal").classList.remove("open"));
+      $("letterModal").addEventListener("click", (e) => {
+        if (e.target === $("letterModal")) $("letterModal").classList.remove("open");
+      });
+
+      // Màn mở đầu chạm mở quà
+      $("btnOpenGift").addEventListener("click", () => {
+        $("introOverlay").classList.add("gone");
+        gatherActive = true;
+        spawnBurst(cx, cy);
+        if (audioEl && audioEl.paused) togglePlayAudio();
       });
 
       // Audio
@@ -2338,6 +2667,11 @@
       initFloatingEmojis();
       initParticles();
       syncUI();
+      if (config.introEnabled) {
+        gatherProgress = 0;
+        gatherActive = false;
+        $("introOverlay").classList.remove("gone");
+      }
       setPanelOpen(false);
       requestAnimationFrame(animate);
     })();
