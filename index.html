@@ -633,11 +633,13 @@
 
         <div class="group">
           <div class="group-label">Hình dạng hạt</div>
-          <div class="seg" id="shapeSeg">
+          <div class="seg cols-3" id="shapeSeg">
             <button class="seg-btn active" data-shape="dust">Bụi mịn</button>
             <button class="seg-btn" data-shape="spark">Lấp lánh</button>
             <button class="seg-btn" data-shape="heart">Tim nhỏ</button>
             <button class="seg-btn" data-shape="star">Ngôi sao</button>
+            <button class="seg-btn" data-shape="petal">Cánh hoa</button>
+            <button class="seg-btn" data-shape="diamond">Kim cương</button>
           </div>
         </div>
 
@@ -703,6 +705,14 @@
           <span class="switch"><input type="checkbox" id="chkRing" /><span class="slider"></span></span>
         </label>
         <label class="toggle-row">
+          <span>Hành tinh tim &amp; mặt trăng bay quanh</span>
+          <span class="switch"><input type="checkbox" id="chkMoons" /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Biểu tượng 3D bay quanh vũ trụ</span>
+          <span class="switch"><input type="checkbox" id="chkEmojis" /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
           <span>Mưa sao băng</span>
           <span class="switch"><input type="checkbox" id="chkMeteors" /><span class="slider"></span></span>
         </label>
@@ -750,6 +760,24 @@
             <button class="btn btn-primary" id="btnAddWord">Thêm</button>
           </div>
           <div class="tags" id="orbitTags"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="group">
+          <div class="group-label">Biểu tượng &amp; Emoji bay 3D</div>
+          <div class="seg cols-4" id="emojiPackSeg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+            <button class="seg-btn" data-pack="love">Tình yêu</button>
+            <button class="seg-btn" data-pack="space">Vũ trụ</button>
+            <button class="seg-btn" data-pack="nature">Hoa bướm</button>
+            <button class="seg-btn" data-pack="clear">Xóa hết</button>
+          </div>
+          <div class="tags" id="quickEmojiPicker"></div>
+          <div class="row">
+            <input type="text" class="text-input" id="inpEmoji" placeholder="Dán thêm emoji/biểu tượng tùy ý..." maxlength="8" />
+            <button class="btn btn-primary" id="btnAddEmoji">Thêm</button>
+          </div>
+          <div class="tags" id="emojiTags"></div>
         </div>
 
         <div class="divider"></div>
@@ -862,6 +890,8 @@
         nebula: true,
         stars: true,
         ring: true,
+        moons: true,
+        emojis: true,
         meteors: true,
         rainbow: false,
         centerText: "",
@@ -869,11 +899,20 @@
         font: "script",
         textSize: 40,
         orbitWords: [],
+        orbitEmojis: ["💖", "✨", "🌙", "🦋", "💎", "⭐"],
         photoShape: "heart",
         photoAlpha: 0.85,
       };
 
-      const config = { ...DEFAULT_CONFIG, orbitWords: [] };
+      const EMOJI_PACKS = {
+        love: ["💖", "💗", "💌", "🌹", "🎀", "💞"],
+        space: ["✨", "🌙", "⭐", "🪐", "☄️", "🌟"],
+        nature: ["🦋", "🌸", "🌺", "🍀", "🕊️", "✨"],
+        clear: [],
+      };
+      const QUICK_EMOJIS = ["💖", "✨", "🌹", "🦋", "🌙", "⭐", "💎", "🎀", "💌", "🌸", "🪐", "👑", "🔥", "💫", "🕊️", "❤️‍🔥"];
+
+      const config = { ...DEFAULT_CONFIG, orbitWords: [], orbitEmojis: [...DEFAULT_CONFIG.orbitEmojis] };
 
       function loadConfigFromHash() {
         try {
@@ -882,6 +921,7 @@
           const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
           Object.assign(config, DEFAULT_CONFIG, parsed);
           if (!Array.isArray(config.orbitWords)) config.orbitWords = [];
+          if (!Array.isArray(config.orbitEmojis)) config.orbitEmojis = [...DEFAULT_CONFIG.orbitEmojis];
         } catch (e) {}
       }
       loadConfigFromHash();
@@ -986,6 +1026,8 @@
       let stars3D = [];
       let ringParticles = [];
       let nebulaClouds = [];
+      let floatingEmojis = [];
+      let moons = [];
       let meteors = [];
       let bursts = [];
       let rings = [];
@@ -996,6 +1038,8 @@
       let spriteTinyGlow = null;
       let spriteHeart = [];
       let spriteStar = [];
+      let spritePetal = [];
+      let spriteDiamond = [];
 
       function buildSprites(hueShift = 0) {
         const shift = (hex) => {
@@ -1073,6 +1117,21 @@
             }
             g.closePath();
             g.fill();
+          } else if (type === "petal") {
+            g.beginPath();
+            g.moveTo(0, -10);
+            g.bezierCurveTo(9, -5, 8, 8, 0, 11);
+            g.bezierCurveTo(-8, 8, -9, -5, 0, -10);
+            g.closePath();
+            g.fill();
+          } else if (type === "diamond") {
+            g.beginPath();
+            g.moveTo(0, -11);
+            g.lineTo(7, 0);
+            g.lineTo(0, 11);
+            g.lineTo(-7, 0);
+            g.closePath();
+            g.fill();
           } else {
             g.beginPath();
             for (let i = 0; i < 10; i++) {
@@ -1091,6 +1150,8 @@
         spriteTinyGlow = cols.map((col) => makeDotGlow(col));
         spriteHeart = cols.map((col) => makeShape(col, "heart"));
         spriteStar = cols.map((col) => makeShape(col, "star"));
+        spritePetal = cols.map((col) => makeShape(col, "petal"));
+        spriteDiamond = cols.map((col) => makeShape(col, "diamond"));
       }
 
       /* Sinh 1 trái tim 3D có độ phồng thật */
@@ -1255,6 +1316,111 @@
         ];
       }
 
+      /* Hành tinh tim & mặt trăng nhỏ quay theo quỹ đạo 3D */
+      function initMoons() {
+        moons = [
+          { radius: 22.5, speed: 0.55, phase: 0.3, tiltX: 0.45, tiltZ: 0.22, size: 1.0, kind: "heart" },
+          { radius: 26.5, speed: -0.36, phase: 2.1, tiltX: -0.52, tiltZ: 0.15, size: 1.15, kind: "crescent" },
+          { radius: 29.5, speed: 0.28, phase: 4.0, tiltX: 0.25, tiltZ: -0.45, size: 0.85, kind: "planet" },
+          { radius: 20.5, speed: -0.68, phase: 5.1, tiltX: 0.75, tiltZ: 0.1, size: 0.72, kind: "star" },
+        ];
+      }
+
+      /* Biểu tượng / Emoji bay 3D trong vũ trụ */
+      function initFloatingEmojis() {
+        const list = config.orbitEmojis;
+        if (!list || !list.length) {
+          floatingEmojis = [];
+          return;
+        }
+        const total = Math.min(28, Math.max(12, list.length * 3));
+        floatingEmojis = Array.from({ length: total }, (_, i) => ({
+          sym: list[i % list.length],
+          radius: 19 + Math.random() * 19,
+          angle: Math.random() * Math.PI * 2,
+          speed: (0.14 + Math.random() * 0.22) * (Math.random() < 0.5 ? 1 : -1),
+          yBase: (Math.random() - 0.5) * 26,
+          bobSpeed: 0.8 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          size: 14 + Math.random() * 12,
+        }));
+      }
+
+      function drawMoons(time, cosY, sinY, cosP, sinP, fov, scalePx, side) {
+        if (!config.moons) return;
+        for (let i = 0; i < moons.length; i++) {
+          const m = moons[i];
+          const a = time * m.speed + m.phase;
+          const x0 = Math.cos(a) * m.radius;
+          const z0 = Math.sin(a) * m.radius;
+          const y0 = z0 * Math.sin(m.tiltX) + x0 * Math.sin(m.tiltZ) * 0.35;
+          const zT = z0 * Math.cos(m.tiltX);
+          const pr = project(x0, y0, zT, cosY, sinY, cosP, sinP, fov, scalePx);
+          if (side === "back" && pr.z < 0) continue;
+          if (side === "front" && pr.z >= 0) continue;
+
+          ctx.save();
+          ctx.translate(pr.sx, pr.sy);
+          const s = m.size * pr.p * 11.5;
+          ctx.globalAlpha = Math.max(0.35, Math.min(1, 0.72 - pr.z * 0.015));
+
+          if (m.kind === "heart") {
+            ctx.drawImage(spriteHeart[1], -s * 1.35, -s * 1.35, s * 2.7, s * 2.7);
+          } else if (m.kind === "star") {
+            ctx.drawImage(spriteSpark, -s * 1.8, -s * 1.8, s * 3.6, s * 3.6);
+          } else if (m.kind === "crescent") {
+            ctx.shadowColor = config.colCore;
+            ctx.shadowBlur = 14 * config.glow;
+            ctx.fillStyle = config.colCore;
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = config.colBg;
+            ctx.beginPath();
+            ctx.arc(s * 0.32, -s * 0.16, s * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Hành tinh mini có vòng
+            ctx.shadowColor = config.colMain;
+            ctx.shadowBlur = 12 * config.glow;
+            ctx.fillStyle = paletteCSS[1];
+            ctx.beginPath();
+            ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = config.colCore;
+            ctx.lineWidth = Math.max(1, s * 0.12);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, s * 1.25, s * 0.36, -0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawFloatingEmojis(time, cosY, sinY, cosP, sinP, fov, scalePx, side) {
+        if (!config.emojis || !floatingEmojis.length) return;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < floatingEmojis.length; i++) {
+          const em = floatingEmojis[i];
+          const a = em.angle + time * em.speed;
+          const x = Math.cos(a) * em.radius;
+          const z = Math.sin(a) * em.radius;
+          const y = em.yBase + Math.sin(time * em.bobSpeed + em.phase) * 3.2;
+          const pr = project(x, y, z, cosY, sinY, cosP, sinP, fov, scalePx);
+          if (side === "back" && pr.z < 0) continue;
+          if (side === "front" && pr.z >= 0) continue;
+
+          const fSize = Math.max(10, Math.round(em.size * pr.p));
+          ctx.font = `${fSize}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+          ctx.globalAlpha = Math.max(0.28, Math.min(0.96, 0.55 + (1 - pr.z / 38) * 0.4));
+          ctx.fillText(em.sym, pr.sx, pr.sy);
+        }
+        ctx.restore();
+      }
+
       function spawnMeteor() {
         const x = Math.random() * W * 0.9;
         const y = Math.random() * H * 0.35;
@@ -1265,6 +1431,7 @@
 
       function spawnBurst(x, y) {
         rings.push({ x, y, r: 8, maxR: 110, life: 1 });
+        const ems = config.emojis && config.orbitEmojis.length ? config.orbitEmojis : null;
         for (let i = 0; i < 28; i++) {
           const t = (i / 28) * Math.PI * 2;
           const p = heart2D(t);
@@ -1277,6 +1444,7 @@
             decay: 0.015 + Math.random() * 0.014,
             size: 1.4 + Math.random() * 1.6,
             spark: Math.random() < 0.35,
+            sym: ems && i % 5 === 0 ? ems[Math.floor(Math.random() * ems.length)] : null,
           });
         }
       }
@@ -1530,9 +1698,11 @@
           }
         }
 
-        // 5. Ảnh giữa tim & nửa sau chữ xoay 3D
+        // 5. Ảnh giữa tim & nửa sau chữ/biểu tượng/hành tinh xoay 3D
         ctx.globalCompositeOperation = "source-over";
         drawCenterPhoto(beatScale);
+        drawFloatingEmojis(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
+        drawMoons(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
         drawOrbitWords(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "back");
 
         // 6. Vành đai bụi thiên hà (kiểu Sao Thổ) - vẽ nửa sau
@@ -1593,6 +1763,12 @@
           } else if (shapeMode === "star") {
             const ds = r * 7.5;
             ctx.drawImage(spriteStar[pt.colorIdx], pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
+          } else if (shapeMode === "petal") {
+            const ds = r * 7.0;
+            ctx.drawImage(spritePetal[pt.colorIdx], pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
+          } else if (shapeMode === "diamond") {
+            const ds = r * 6.8;
+            ctx.drawImage(spriteDiamond[pt.colorIdx], pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
           } else if (shapeMode === "spark") {
             const ds = r * 4.4;
             ctx.drawImage(spriteTinyGlow[pt.colorIdx], pr.sx - ds / 2, pr.sy - ds / 2, ds, ds);
@@ -1631,14 +1807,26 @@
             b.life -= b.decay;
             if (b.life <= 0) { bursts.splice(i, 1); continue; }
             ctx.globalAlpha = b.life;
-            const d = b.size * (b.spark ? 11 : 6) * b.life;
-            ctx.drawImage(b.spark ? spriteSpark : spriteTinyGlow[1], b.x - d / 2, b.y - d / 2, d, d);
+            if (b.sym) {
+              ctx.save();
+              ctx.globalCompositeOperation = "source-over";
+              ctx.font = `${Math.round(16 * b.life + 6)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(b.sym, b.x, b.y);
+              ctx.restore();
+            } else {
+              const d = b.size * (b.spark ? 11 : 6) * b.life;
+              ctx.drawImage(b.spark ? spriteSpark : spriteTinyGlow[1], b.x - d / 2, b.y - d / 2, d, d);
+            }
           }
         }
 
-        // 9. Nửa trước chữ xoay & chữ giữa tim
+        // 9. Nửa trước biểu tượng, hành tinh, chữ xoay & chữ giữa tim
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
+        drawMoons(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
+        drawFloatingEmojis(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
         drawOrbitWords(elapsed, cosY, sinY, cosP, sinP, fov, scalePx, "front");
         drawTexts(beatScale);
       }
@@ -1758,6 +1946,49 @@
         });
       }
 
+      function renderEmojiTags() {
+        const wrap = $("emojiTags");
+        wrap.innerHTML = "";
+        config.orbitEmojis.forEach((em, i) => {
+          const el = document.createElement("span");
+          el.className = "tag";
+          el.innerHTML = `<span></span><button title="Xóa">&times;</button>`;
+          el.querySelector("span").textContent = em;
+          el.querySelector("button").addEventListener("click", () => {
+            config.orbitEmojis.splice(i, 1);
+            renderEmojiTags();
+            initFloatingEmojis();
+          });
+          wrap.appendChild(el);
+        });
+      }
+
+      // Tạo nút chọn nhanh emoji
+      const quickWrap = $("quickEmojiPicker");
+      QUICK_EMOJIS.forEach((em) => {
+        const b = document.createElement("button");
+        b.className = "seg-btn";
+        b.style.padding = "4px 7px";
+        b.style.fontSize = "14px";
+        b.textContent = em;
+        b.title = `Thêm ${em}`;
+        b.addEventListener("click", () => {
+          if (!config.orbitEmojis.includes(em)) {
+            if (config.orbitEmojis.length >= 16) return toast("Tối đa 16 biểu tượng!");
+            config.orbitEmojis.push(em);
+            config.emojis = true;
+            $("chkEmojis").checked = true;
+            renderEmojiTags();
+            initFloatingEmojis();
+          } else {
+            config.orbitEmojis = config.orbitEmojis.filter((x) => x !== em);
+            renderEmojiTags();
+            initFloatingEmojis();
+          }
+        });
+        quickWrap.appendChild(b);
+      });
+
       function syncUI() {
         $("colCore").value = config.colCore;
         $("colMain").value = config.colMain;
@@ -1784,6 +2015,8 @@
         $("chkNebula").checked = config.nebula;
         $("chkStars").checked = config.stars;
         $("chkRing").checked = config.ring;
+        $("chkMoons").checked = config.moons;
+        $("chkEmojis").checked = config.emojis;
         $("chkMeteors").checked = config.meteors;
         $("chkRainbow").checked = config.rainbow;
 
@@ -1794,6 +2027,7 @@
         $("rngPhotoAlpha").value = config.photoAlpha; $("valPhotoAlpha").textContent = `${Math.round(config.photoAlpha * 100)}%`;
 
         renderOrbitTags();
+        renderEmojiTags();
       }
 
       // Tabs
@@ -1916,6 +2150,8 @@
       $("chkNebula").addEventListener("change", (e) => (config.nebula = e.target.checked));
       $("chkStars").addEventListener("change", (e) => (config.stars = e.target.checked));
       $("chkRing").addEventListener("change", (e) => (config.ring = e.target.checked));
+      $("chkMoons").addEventListener("change", (e) => (config.moons = e.target.checked));
+      $("chkEmojis").addEventListener("change", (e) => (config.emojis = e.target.checked));
       $("chkMeteors").addEventListener("change", (e) => (config.meteors = e.target.checked));
       $("chkRainbow").addEventListener("change", (e) => (config.rainbow = e.target.checked));
 
@@ -1938,6 +2174,34 @@
       }
       $("btnAddWord").addEventListener("click", addWord);
       $("inpOrbitWord").addEventListener("keydown", (e) => { if (e.key === "Enter") addWord(); });
+
+      // Emoji packs & custom emoji input
+      document.querySelectorAll("#emojiPackSeg .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const pack = b.dataset.pack;
+          config.orbitEmojis = [...(EMOJI_PACKS[pack] || [])];
+          if (config.orbitEmojis.length) {
+            config.emojis = true;
+            $("chkEmojis").checked = true;
+          }
+          renderEmojiTags();
+          initFloatingEmojis();
+          toast(pack === "clear" ? "Đã xóa hết biểu tượng" : `Đã chọn bộ: ${b.textContent}`);
+        });
+      });
+      function addEmoji() {
+        const v = $("inpEmoji").value.trim();
+        if (!v) return;
+        if (config.orbitEmojis.length >= 16) return toast("Tối đa 16 biểu tượng!");
+        config.orbitEmojis.push(v);
+        config.emojis = true;
+        $("chkEmojis").checked = true;
+        $("inpEmoji").value = "";
+        renderEmojiTags();
+        initFloatingEmojis();
+      }
+      $("btnAddEmoji").addEventListener("click", addEmoji);
+      $("inpEmoji").addEventListener("keydown", (e) => { if (e.key === "Enter") addEmoji(); });
 
       // Photo
       $("inpPhoto").addEventListener("change", (e) => {
@@ -2040,7 +2304,8 @@
           try {
             Object.assign(config, DEFAULT_CONFIG, JSON.parse(ev.target.result));
             if (!Array.isArray(config.orbitWords)) config.orbitWords = [];
-            syncUI(); buildSprites(); initParticles();
+            if (!Array.isArray(config.orbitEmojis)) config.orbitEmojis = [...DEFAULT_CONFIG.orbitEmojis];
+            syncUI(); buildSprites(); initParticles(); initFloatingEmojis();
             toast("Đã nạp cấu hình!");
           } catch { toast("File JSON lỗi!"); }
         };
@@ -2048,9 +2313,9 @@
         e.target.value = "";
       });
       $("btnReset").addEventListener("click", () => {
-        Object.assign(config, DEFAULT_CONFIG, { orbitWords: [] });
+        Object.assign(config, DEFAULT_CONFIG, { orbitWords: [], orbitEmojis: [...DEFAULT_CONFIG.orbitEmojis] });
         history.replaceState(null, "", location.href.split("#")[0]);
-        syncUI(); buildSprites(); initParticles(); resetView();
+        syncUI(); buildSprites(); initParticles(); initFloatingEmojis(); resetView();
         toast("Đã khôi phục mặc định!");
       });
 
@@ -2069,6 +2334,8 @@
       initStars3D();
       initRing();
       initNebula();
+      initMoons();
+      initFloatingEmojis();
       initParticles();
       syncUI();
       setPanelOpen(false);
